@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Attendance System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .nav {
+            background: #f8fafc;
+            padding: 15px 40px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .nav button {
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid #4f46e5;
+            border-radius: 6px;
+            color: #4f46e5;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav button:hover {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .card h3 {
+            color: #64748b;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card .number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #4f46e5;
+            margin-bottom: 10px;
+        }
+
+        .card .label {
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+
+        .form-container {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-container h2 {
+            color: #4f46e5;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 8px;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+
+        .btn-primary {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #4338ca;
+        }
+
+        .attendance-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .attendance-table th {
+            background: #4f46e5;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .attendance-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .attendance-table tr:hover {
+            background: #f8fafc;
+        }
+
+        .status-present {
+            background: #dcfce7;
+            color: #166534;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-absent {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-late {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-notmarked {
+            background: #f3f4f6;
+            color: #6b7280;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+
+        .flash {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .flash.success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .flash.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .btn-delete:hover {
+            background: #dc2626;
+        }
+
+        .report-summary {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .nav {
+                padding: 15px 20px;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+
+            .attendance-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Student Attendance System</h1>
+            <p>Efficiently manage and track student attendance</p>
+        </div>
+
+        <div class="nav">
+            <button onclick="showSection('dashboard')">📊 Dashboard</button>
+            <button onclick="showSection('markAttendance')">✅ Mark Attendance</button>
+            <button onclick="showSection('addStudent')">➕ Add Student</button>
+            <button onclick="showSection('viewStudents')">👨‍🎓 View Students</button>
+            <button onclick="showSection('attendanceReport')">📈 Attendance Report</button>
+        </div>
+
+        <div class="flash-messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <div class="content">
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="section">
+                <h2>Today's Attendance Dashboard</h2>
+                <p style="color: #64748b; margin-bottom: 20px;">Date: {{ today.strftime('%A, %B %d, %Y') }}</p>
+
+                {% if summary %}
+                <div class="dashboard-cards">
+                    <div class="card">
+                        <h3>Total Students</h3>
+                        <div class="number">{{ summary[0] }}</div>
+                        <div class="label">Registered Students</div>
+                    </div>
+                    <div class="card">
+                        <h3>Attended Today</h3>
+                        <div class="number">{{ summary[1] }}</div>
+                        <div class="label">Students Marked</div>
+                    </div>
+                    <div class="card">
+                        <h3>Present</h3>
+                        <div class="number">{{ summary[2] }}</div>
+                        <div class="label">Students</div>
+                    </div>
+                    <div class="card">
+                        <h3>Absent</h3>
+                        <div class="number">{{ summary[3] }}</div>
+                        <div class="label">Students</div>
+                    </div>
+                    <div class="card">
+                        <h3>Late</h3>
+                        <div class="number">{{ summary[4] }}</div>
+                        <div class="label">Students</div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if attendance_list %}
+                <div class="form-container">
+                    <h2>Today's Attendance Details</h2>
+                    <form method="POST" action="/mark_attendance">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Subject:</label>
+                                <input type="text" name="subject" value="General" required>
+                            </div>
+                        </div>
+
+                        <table class="attendance-table">
+                            <thead>
+                                <tr>
+                                    <th>Student ID</th>
+                                    <th>Name</th>
+                                    <th>Class</th>
+                                    <th>Status</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in attendance_list %}
+                                <tr>
+                                    <td>{{ student[1] }}
+                                        <input type="hidden" name="student_id" value="{{ student[1] }}">
+                                    </td>
+                                    <td>{{ student[0] }}</td>
+                                    <td>{{ student[2] }}</td>
+                                    <td>
+                                        <select name="status" style="width: 100%; padding: 8px;">
+                                            <option value="Present" {% if student[3] == 'Present' %}selected{% endif %}>Present</option>
+                                            <option value="Absent" {% if student[3] == 'Absent' %}selected{% endif %}>Absent</option>
+                                            <option value="Late" {% if student[3] == 'Late' %}selected{% endif %}>Late</option>
+                                            <option value="Not Marked" {% if student[3] == 'Not Marked' %}selected{% endif %}>Not Marked</option>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input type="text" name="remarks" value="{{ student[5] or '' }}"
+                                               placeholder="Optional remarks" style="width: 100%; padding: 8px;">
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+
+                        <button type="submit" class="btn-primary" style="margin-top: 20px;">
+                            💾 Save Attendance
+                        </button>
+                    </form>
+                </div>
+                {% else %}
+                <div class="form-container">
+                    <p style="color: #64748b; text-align: center; padding: 40px;">
+                        No students found. Please add students first from the "Add Student" section.
+                    </p>
+                </div>
+                {% endif %}
+
+                {% if recent_records %}
+                <div class="form-container">
+                    <h2>Recent Attendance Records</h2>
+                    <table class="attendance-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Subject</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in recent_records %}
+                            <tr>
+                                <td>{{ record[0] }}</td>
+                                <td>{{ record[1].strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    {% if record[2] == 'Present' %}
+                                        <span class="status-present">Present</span>
+                                    {% elif record[2] == 'Absent' %}
+                                        <span class="status-absent">Absent</span>
+                                    {% elif record[2] == 'Late' %}
+                                        <span class="status-late">Late</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ record[3] }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Add Student Section -->
+            <div id="addStudent" class="section" style="display: none;">
+                <div class="form-container">
+                    <h2>➕ Add New Student</h2>
+                    <form method="POST" action="/add_student">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Student ID *</label>
+                                <input type="text" name="student_id" required placeholder="e.g., STU001">
+                            </div>
+                            <div class="form-group">
+                                <label>Full Name *</label>
+                                <input type="text" name="name" required placeholder="e.g., John Doe">
+                            </div>
+                            <div class="form-group">
+                                <label>Class *</label>
+                                <input type="text" name="class" required placeholder="e.g., Grade 10A">
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" name="email" placeholder="e.g., john@example.com">
+                            </div>
+                            <div class="form-group">
+                                <label>Phone Number</label>
+                                <input type="tel" name="phone" placeholder="e.g., +1234567890">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary">Add Student</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- View Students Section -->
+            <div id="viewStudents" class="section" style="display: none;">
+                {% if show_students %}
+                <div class="form-container">
+                    <h2>👨‍🎓 All Students</h2>
+                    {% if students %}
+                    <table class="attendance-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Student ID</th>
+                                <th>Name</th>
+                                <th>Class</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Added On</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                            <tr>
+                                <td>{{ student[0] }}</td>
+                                <td>{{ student[1] }}</td>
+                                <td>{{ student[2] }}</td>
+                                <td>{{ student[3] }}</td>
+                                <td>{{ student[4] or '-' }}</td>
+                                <td>{{ student[5] or '-' }}</td>
+                                <td>{{ student[6] }}</td>
+                                <td>
+                                    <button class="btn-delete"
+                                            onclick="if(confirm('Delete {{ student[2] }}?')) window.location.href='/delete_student/{{ student[1] }}'">
+                                        Delete
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p style="color: #64748b; text-align: center; padding: 40px;">No students found. Add some students first!</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Attendance Report Section -->
+            <div id="attendanceReport" class="section" style="display: none;">
+                {% if show_report %}
+                <div class="form-container">
+                    <h2>📈 Attendance Report</h2>
+                    <form method="GET" action="/attendance_report">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Start Date</label>
+                                <input type="date" name="start_date" value="{{ start_date }}">
+                            </div>
+                            <div class="form-group">
+                                <label>End Date</label>
+                                <input type="date" name="end_date" value="{{ end_date }}">
+                            </div>
+                            <div class="form-group">
+                                <label>Class (Optional)</label>
+                                <input type="text" name="class" value="{{ selected_class }}" placeholder="e.g., Grade 10A">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary">Generate Report</button>
+                    </form>
+
+                    {% if summary %}
+                    <div class="report-summary" style="margin-top: 30px;">
+                        <h3>Report Summary</h3>
+                        <p><strong>Period:</strong> {{ start_date }} to {{ end_date }}</p>
+                        <p><strong>Total Students:</strong> {{ summary[0] or 0 }}</p>
+                        <p><strong>Students with Attendance:</strong> {{ summary[1] or 0 }}</p>
+                        <p><strong>Average Attendance Rate:</strong> {{ summary[2] or 0 }}%</p>
+                    </div>
+                    {% endif %}
+
+                    {% if report_data %}
+                    <table class="attendance-table" style="margin-top: 20px;">
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Name</th>
+                                <th>Class</th>
+                                <th>Present</th>
+                                <th>Absent</th>
+                                <th>Late</th>
+                                <th>Total Days</th>
+                                <th>Attendance %</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in report_data %}
+                            <tr>
+                                <td>{{ student[0] }}</td>
+                                <td>{{ student[1] }}</td>
+                                <td>{{ student[2] }}</td>
+                                <td>{{ student[3] or 0 }}</td>
+                                <td>{{ student[4] or 0 }}</td>
+                                <td>{{ student[5] or 0 }}</td>
+                                <td>{{ student[6] or 0 }}</td>
+                                <td><strong>{{ student[7] or 0 }}%</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p style="color: #64748b; text-align: center; padding: 40px;">
+                        No attendance data found for the selected period.
+                    </p>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.style.display = 'none';
+            });
+
+            // Show selected section
+            document.getElementById(sectionId).style.display = 'block';
+
+            // If showing report section, load it
+            if (sectionId === 'attendanceReport') {
+                window.location.href = '/attendance_report';
+            }
+
+            // If showing students section, load it
+            if (sectionId === 'viewStudents') {
+                window.location.href = '/view_students';
+            }
+
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Show dashboard by default
+        document.addEventListener('DOMContentLoaded', function() {
+            showSection('dashboard');
+        });
+    </script>
+</body>
+</html>
